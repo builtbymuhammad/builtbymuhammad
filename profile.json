@@ -1,0 +1,70 @@
+{
+  "username": "builtbymuhammad",
+  "name": "Muhammad Ahmad",
+  "pixelName": "MUHAMMAD",
+  "role": "Senior Software Engineer · Python, AI and full stack",
+  "bio": "Senior Software Engineer with 8+ years in Python, Django, FastAPI, React/Next.js, microservices, NLP and LLM systems.",
+  "website": "https://www.devmuhammad.com",
+  "linkedin": "https://www.linkedin.com/in/muhammad-ahmad-b3649a269",
+  "email": "contact@devmuhammad.com",
+  "portrait": "assets/portrait.jpg",
+  "stack": [
+    "Python",
+    "Django",
+    "FastAPI",
+    "React",
+    "Next.js",
+    "TypeScript",
+    "JavaScript",
+    "Node.js",
+    "PostgreSQL",
+    "Redis",
+    "Docker",
+    "AWS",
+    "Kubernetes",
+    "TensorFlow",
+    "Git",
+    "Linux"
+  ],
+  "languages": [
+    { "name": "Python", "pct": 46 },
+    { "name": "TypeScript", "pct": 18 },
+    { "name": "JavaScript", "pct": 16 },
+    { "name": "SQL", "pct": 12 },
+    { "name": "HTML", "pct": 8 }
+  ],
+  "log": [
+    { "id": "now", "text": "senior software engineer: python backends, react frontends, llm systems", "when": "2026" },
+    { "id": "everstar", "text": "multi-agent mcp workflows for nuclear regulatory documents", "when": "2025" },
+    { "id": "quantum", "text": "market-data backends and trading signal services", "when": "2025" },
+    { "id": "ascend", "text": "nlp pipelines and clinical intelligence at ascension", "when": "2024" },
+    { "id": "systems", "text": "django and react applications with rest apis", "when": "2023" },
+    { "id": "tkxel", "text": "first production web applications", "when": "2018" }
+  ],
+  "projects": [
+    {
+      "name": "Everstar",
+      "description": "AI agents coordinated through MCP for nuclear regulatory documentation.",
+      "tags": ["Python", "MCP", "LLMs"],
+      "href": "https://www.devmuhammad.com"
+    },
+    {
+      "name": "Iyurek",
+      "description": "Market intelligence dashboards, monitoring and analytical workflows.",
+      "tags": ["Next.js", "Python", "AI"],
+      "href": "https://www.devmuhammad.com"
+    },
+    {
+      "name": "Quantum Signals",
+      "description": "Backend services for market data and low-latency trading signals.",
+      "tags": ["Python", "ML", "APIs"],
+      "href": "https://www.devmuhammad.com"
+    },
+    {
+      "name": "1Wheel",
+      "description": "Vehicle listings, marketplace publishing and lead workflows.",
+      "tags": ["Next.js", "Python", "APIs"],
+      "href": "https://www.devmuhammad.com"
+    }
+  ]
+}
