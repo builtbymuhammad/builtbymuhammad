@@ -195,6 +195,37 @@ def portrait_cells():
     return cells, low, high
 
 
+PIXEL_FONT = {
+    "A": ["..###..", ".#####.", "##...##", "##...##", "#######", "##...##", "##...##", "##...##", "##...##"],
+    "B": ["######.", "##...##", "##...##", "######.", "##...##", "##...##", "##...##", "##...##", "######."],
+    "C": [".#####.", "##...##", "##.....", "##.....", "##.....", "##.....", "##.....", "##...##", ".#####."],
+    "D": ["#####..", "######.", "##...##", "##...##", "##...##", "##...##", "##...##", "######.", "#####.."],
+    "E": ["#######", "##.....", "##.....", "######.", "##.....", "##.....", "##.....", "##.....", "#######"],
+    "F": ["#######", "##.....", "##.....", "######.", "##.....", "##.....", "##.....", "##.....", "##....."],
+    "G": [".#####.", "##...##", "##.....", "##.....", "##..###", "##...##", "##...##", "##...##", ".#####."],
+    "H": ["##...##", "##...##", "##...##", "#######", "#######", "##...##", "##...##", "##...##", "##...##"],
+    "I": [".#####.", "..###..", "..###..", "..###..", "..###..", "..###..", "..###..", "..###..", ".#####."],
+    "J": ["..#####", "...###.", "...###.", "...###.", "...###.", "...###.", "##.###.", "##..##.", ".####.."],
+    "K": ["##...#.", "##..##.", "##.##..", "####...", "###....", "####...", "##.##..", "##..##.", "##...#."],
+    "L": ["##.....", "##.....", "##.....", "##.....", "##.....", "##.....", "##.....", "##.....", "#######"],
+    "M": ["##...##", "###.###", "###.###", "##.#.##", "##...##", "##...##", "##...##", "##...##", "##...##"],
+    "N": ["##...##", "###..##", "###..##", "##.#.##", "##..###", "##..###", "##...##", "##...##", "##...##"],
+    "O": [".#####.", "##...##", "##...##", "##...##", "##...##", "##...##", "##...##", "##...##", ".#####."],
+    "P": ["######.", "##...##", "##...##", "##...##", "######.", "##.....", "##.....", "##.....", "##....."],
+    "Q": [".#####.", "##...##", "##...##", "##...##", "##...##", "##...##", "##.#.##", "##..##.", ".####.#"],
+    "R": ["######.", "##...##", "##...##", "##...##", "######.", "##.##..", "##..##.", "##...#.", "##...##"],
+    "S": [".#####.", "##...##", "##.....", ".####..", "..####.", ".....##", ".....##", "##...##", ".#####."],
+    "T": ["#######", "..###..", "..###..", "..###..", "..###..", "..###..", "..###..", "..###..", "..###.."],
+    "U": ["##...##", "##...##", "##...##", "##...##", "##...##", "##...##", "##...##", ".#####.", ".#####."],
+    "V": ["##...##", "##...##", "##...##", "##...##", ".##.##.", ".##.##.", "..###..", "..###..", "...#..."],
+    "W": ["##...##", "##...##", "##...##", "##.#.##", "##.#.##", "###.###", "###.###", "##...##", "##...##"],
+    "X": ["##...##", ".##.##.", "..###..", "..###..", "...#...", "..###..", "..###..", ".##.##.", "##...##"],
+    "Y": ["##...##", ".##.##.", "..###..", "...#...", "...#...", "...#...", "...#...", "...#...", "...#..."],
+    "Z": ["#######", "....##.", "...##..", "..##...", ".##....", "##.....", "##.....", "##.....", "#######"],
+    " ": [".......", ".......", ".......", ".......", ".......", ".......", ".......", ".......", "......."],
+}
+
+
 def build_hero() -> str:
     cells, low, high = portrait_cells()
     rng = random.Random(7)
@@ -217,39 +248,31 @@ def build_hero() -> str:
             f'style="animation-delay:{delay:.2f}s;transform-box:fill-box;transform-origin:center"/>'
         )
 
-    name = PROFILE["pixelName"]
-    font = ImageFont.truetype(str(font_path()), 118)
-    probe = ImageDraw.Draw(Image.new("L", (1, 1)))
-    left, top, right, bottom = probe.textbbox((0, 0), name, font=font)
-    pad = 16
-    canvas_w = (right - left) + pad * 2
-    canvas_h = (bottom - top) + pad * 2
-    canvas = Image.new("L", (canvas_w, canvas_h), 0)
-    draw = ImageDraw.Draw(canvas)
-    draw.text((pad - left, pad - top), name, font=font, fill=255)
-    pixels = canvas.load()
-    step = 9
-    cols = math.ceil(canvas_w / step)
-    rows = math.ceil(canvas_h / step)
-    square = 7.2
-    name_left, name_right = 356, 876
-    scale = min(0.92, (name_right - name_left - square) / max(1, (cols - 1) * step))
-    name_x, name_y = name_left, 72
+    name = PROFILE["pixelName"].upper()
+    glyphs = [PIXEL_FONT.get(char, PIXEL_FONT[" "]) for char in name]
+    glyph_w = 7
+    glyph_h = 9
+    gap_cols = 1
+    cols = max(1, len(glyphs) * glyph_w + max(0, len(glyphs) - 1) * gap_cols)
+    name_left, name_right = 352, 868
+    pitch = (name_right - name_left) / cols
+    square = max(3.2, pitch - 0.85)
+    name_y = 96
     rng_name = random.Random(11)
-    for row in range(rows):
-        for col in range(cols):
-            bright = 0
-            for yy in range(row * step, min(canvas_h, row * step + step)):
-                for xx in range(col * step, min(canvas_w, col * step + step)):
-                    bright = max(bright, pixels[xx, yy])
-            if bright < 120:
-                continue
-            delay = 0.35 + (col / max(1, cols)) * 0.45 + rng_name.random() * 0.2
-            parts.append(
-                f'<rect class="sq" x="{name_x + col * step * scale:.2f}" y="{name_y + row * step * scale:.2f}" '
-                f'width="{square}" height="{square}" rx="1.1" fill="{RED}" '
-                f'style="animation-delay:{delay:.2f}s;transform-box:fill-box;transform-origin:center"/>'
-            )
+    for index, glyph in enumerate(glyphs):
+        origin = index * (glyph_w + gap_cols)
+        for row, line in enumerate(glyph):
+            for col, bit in enumerate(line):
+                if bit != "#":
+                    continue
+                delay = 0.35 + (origin / cols) * 0.45 + rng_name.random() * 0.2
+                x = name_left + (origin + col) * pitch
+                y = name_y + row * pitch
+                parts.append(
+                    f'<rect class="sq" x="{x:.2f}" y="{y:.2f}" '
+                    f'width="{square:.2f}" height="{square:.2f}" rx="1.1" fill="{RED}" '
+                    f'style="animation-delay:{delay:.2f}s;transform-box:fill-box;transform-origin:center"/>'
+                )
 
     parts.append(text(372, 308, PROFILE["role"], 16, "#f1f1f3", 700, delay=0.9, cls="in"))
     return svg(900, 380, "portrait and name made of contribution squares", "".join(parts))
