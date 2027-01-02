@@ -219,22 +219,35 @@ def build_hero() -> str:
 
     name = PROFILE["pixelName"]
     font = ImageFont.truetype(str(font_path()), 118)
-    canvas = Image.new("L", (520, 180), 0)
+    probe = ImageDraw.Draw(Image.new("L", (1, 1)))
+    left, top, right, bottom = probe.textbbox((0, 0), name, font=font)
+    pad = 16
+    canvas_w = (right - left) + pad * 2
+    canvas_h = (bottom - top) + pad * 2
+    canvas = Image.new("L", (canvas_w, canvas_h), 0)
     draw = ImageDraw.Draw(canvas)
-    draw.text((260, 92), name, font=font, fill=255, anchor="mm")
+    draw.text((pad - left, pad - top), name, font=font, fill=255)
     pixels = canvas.load()
     step = 9
-    name_x, name_y = 368, 78
-    scale = 0.92
+    cols = math.ceil(canvas_w / step)
+    rows = math.ceil(canvas_h / step)
+    square = 7.2
+    name_left, name_right = 356, 876
+    scale = min(0.92, (name_right - name_left - square) / max(1, (cols - 1) * step))
+    name_x, name_y = name_left, 72
     rng_name = random.Random(11)
-    for row in range(180 // step):
-        for col in range(520 // step):
-            if pixels[min(519, col * step + step // 2), min(179, row * step + step // 2)] < 120:
+    for row in range(rows):
+        for col in range(cols):
+            bright = 0
+            for yy in range(row * step, min(canvas_h, row * step + step)):
+                for xx in range(col * step, min(canvas_w, col * step + step)):
+                    bright = max(bright, pixels[xx, yy])
+            if bright < 120:
                 continue
-            delay = 0.35 + (col / (520 / step)) * 0.45 + rng_name.random() * 0.2
+            delay = 0.35 + (col / max(1, cols)) * 0.45 + rng_name.random() * 0.2
             parts.append(
                 f'<rect class="sq" x="{name_x + col * step * scale:.2f}" y="{name_y + row * step * scale:.2f}" '
-                f'width="{7.2}" height="{7.2}" rx="1.1" fill="{RED}" '
+                f'width="{square}" height="{square}" rx="1.1" fill="{RED}" '
                 f'style="animation-delay:{delay:.2f}s;transform-box:fill-box;transform-origin:center"/>'
             )
 
